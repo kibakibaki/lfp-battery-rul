@@ -1,4 +1,4 @@
-"""Import the SNL LFP CSV files into a local DuckDB database."""
+"""Import SNL LFP data from the Data Lake into a local DuckDB database."""
 
 from __future__ import annotations
 
@@ -10,9 +10,12 @@ import duckdb
 
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
-DEFAULT_DATA_DIR = PROJECT_DIR / "data" / "raw"
-DEFAULT_MANIFEST = PROJECT_DIR / "data" / "manifest.csv"
-DEFAULT_DATABASE = PROJECT_DIR / "data" / "lfp_battery.duckdb"
+DEFAULT_DATA_LAKE = Path(
+    os.environ.get("DATA_LAKE_ROOT", str(PROJECT_DIR.parent / "data_lake"))
+).expanduser()
+DEFAULT_DATA_DIR = DEFAULT_DATA_LAKE / "raw" / "battery_lfp"
+DEFAULT_MANIFEST = DEFAULT_DATA_LAKE / "metadata" / "battery_lfp" / "manifest.csv"
+DEFAULT_DATABASE = PROJECT_DIR / "target" / "legacy_lfp_battery.duckdb"
 
 
 def sql_path(path: Path) -> str:

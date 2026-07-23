@@ -11,10 +11,8 @@ logs/
 dbt_packages/
 .user.yml
 
-# Local datasets and generated databases
-data/raw/
-data/*.duckdb
-data/*.duckdb.wal
+# Data lives in the external Data Lake
+data/
 
 # Generated outputs (keep the directory placeholder)
 outputs/*

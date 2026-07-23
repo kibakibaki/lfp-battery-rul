@@ -1,15 +1,15 @@
 # LFP Battery RUL Project
 
-本项目包含从 Battery Archive 中单独整理出的 SNL 18650 LFP（磷酸铁锂）电池老化数据。
+本项目使用 Data Lake 中的 SNL 18650 LFP（磷酸铁锂）电池老化数据进行 RUL
+数据处理与建模。
 
 ## 目录
 
-- `data/raw/`：本地原始 CSV 数据，共 60 个文件（30 个电芯实验，不纳入 Git）
-- `data/manifest.csv`：实验条件与对应文件清单
 - `notebooks/`：数据探索与建模 notebook
 - `src/`：数据处理及模型代码
 - `outputs/`：图表、模型和结果输出
-- `data/lfp_battery.duckdb`：导入后的 DuckDB 数据库
+- `models/`：dbt 数据模型与 schema tests
+- `tests/`：项目级 dbt 数据测试
 
 ## 数据类型
 
@@ -31,11 +31,14 @@ SNL_18650_LFP_<温度>_<SOC范围>_<充电倍率>-<放电倍率>_<样本>_<数�
 - 充电倍率：0.5C
 - 放电倍率：0.5C、1C、2C、3C
 
-原始来源归档：`../Battery Archive Data/SNL LFP.zip`。
+数据统一存放在项目外的 Data Lake：
 
-> 数据文件体积较大，因此 `data/raw/`、DuckDB 数据库和生成的 Parquet 文件不纳入
-> Git。仓库保留 `data/manifest.csv`、处理代码和数据校验逻辑；运行项目时需将
-> Battery Archive 数据放在上述本地目录，或通过 `DATA_LAKE_ROOT` 指向 Data Lake。
+- `../data_lake/raw/battery_lfp/`：60 个不可变原始 CSV
+- `../data_lake/metadata/battery_lfp/manifest.csv`：实验条件与文件清单
+- `../data_lake/raw_parquet/battery_lfp/`：dbt 生成的 Parquet
+
+LFP 项目目录不保留这些数据的副本。原始来源归档为
+`../Battery Archive Data/SNL LFP.zip`。
 
 ## dbt + DuckDB + Parquet
 
@@ -102,8 +105,9 @@ python3 -m pip install -r requirements.txt
 python3 src/import_to_duckdb.py
 ```
 
-`src/import_to_duckdb.py` 保留作为旧版导入与交叉验证工具。脚本会重新构建
-`data/lfp_battery.duckdb`，其中包括：
+`src/import_to_duckdb.py` 保留作为旧版导入与交叉验证工具。脚本默认读取
+`DATA_LAKE_ROOT`（未设置时为 `../data_lake`），并重新构建已忽略的
+`target/legacy_lfp_battery.duckdb`，其中包括：
 
 - `raw.battery_metadata`：30 组实验及测试条件
 - `raw.battery_cycles`：逐循环汇总数据
@@ -115,6 +119,6 @@ Python 查询示例：
 ```python
 import duckdb
 
-con = duckdb.connect("data/lfp_battery.duckdb", read_only=True)
+con = duckdb.connect("target/legacy_lfp_battery.duckdb", read_only=True)
 print(con.sql("SELECT * FROM battery_import_summary").df())
 ```
