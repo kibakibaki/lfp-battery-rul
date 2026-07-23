@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: battery_metadata
+    description: Battery-level experiment metadata, losslessly derived from manifest.csv.
+    columns:
+      - name: battery_id
+        description: Stable canonical identifier in the LFP_SNL_0001 format.
+        data_tests:
+          - not_null
+          - unique
+      - name: source_battery_id
+        description: Original Battery Archive experiment identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: experiment_id
+        data_tests:
+          - not_null
+          - unique
+      - name: cycle_file
+        data_tests:
+          - not_null
+          - unique
+      - name: timeseries_file
+        data_tests:
+          - not_null
+          - unique
+
+  - name: battery_cycles
+    description: Lossless typed Parquet representation of the 30 cycle CSV files.
+    columns:
+      - name: battery_id
+        description: Canonical identifier looked up from the fixed manifest mapping.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('battery_metadata')
+                field: battery_id
+      - name: source_battery_id
+        description: Original identifier derived from the cycle CSV filename.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('battery_metadata')
+                field: source_battery_id
+      - name: source_file
+        data_tests:
+          - not_null
+      - name: source_row_number
+        data_tests:
+          - not_null
+      - name: cycle_index
+        data_tests:
+          - not_null
+
+  - name: battery_timeseries
+    description: Lossless typed Parquet representation of the 30 timeseries CSV files.
+    columns:
+      - name: battery_id
+        description: Canonical identifier looked up from the fixed manifest mapping.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('battery_metadata')
+                field: battery_id
+      - name: source_battery_id
+        description: Original identifier derived from the timeseries CSV filename.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('battery_metadata')
+                field: source_battery_id
+      - name: source_file
+        data_tests:
+          - not_null
+      - name: source_row_number
+        data_tests:
+          - not_null
+      - name: cycle_index
+        data_tests:
+          - not_null
+      - name: date_time
+        data_tests:
+          - not_null
+      - name: test_time_s
+        data_tests:
+          - not_null

@@ -1,0 +1,22 @@
+name: lfp_rul
+version: "1.0.0"
+config-version: 2
+
+profile: lfp_rul
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]
+snapshot-paths: ["snapshots"]
+
+target-path: target
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  lfp_rul:
+    raw_parquet:
+      +schema: raw_parquet

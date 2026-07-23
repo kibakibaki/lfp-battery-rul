@@ -1,0 +1,39 @@
+version: 2
+
+sources:
+  - name: lfp_raw
+    description: Immutable SNL LFP CSV files and manifest stored in the local Data Lake.
+    tables:
+      - name: manifest
+        description: One row per battery experiment.
+        config:
+          external_location: >
+            read_csv(
+              '{{ env_var("DATA_LAKE_ROOT", "../data_lake") }}/metadata/battery_lfp/manifest.csv',
+              header = true
+            )
+          formatter: oldstyle
+
+      - name: cycles
+        description: Cycle-level source CSV files.
+        config:
+          external_location: >
+            read_csv(
+              '{{ env_var("DATA_LAKE_ROOT", "../data_lake") }}/raw/battery_lfp/*_cycle_data.csv',
+              header = true,
+              union_by_name = true,
+              filename = true
+            )
+          formatter: oldstyle
+
+      - name: timeseries
+        description: Measurement-level source CSV files.
+        config:
+          external_location: >
+            read_csv(
+              '{{ env_var("DATA_LAKE_ROOT", "../data_lake") }}/raw/battery_lfp/*_timeseries.csv',
+              header = true,
+              union_by_name = true,
+              filename = true
+            )
+          formatter: oldstyle

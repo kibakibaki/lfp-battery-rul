@@ -1,0 +1,8 @@
+lfp_rul:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: target/lfp_dbt.duckdb
+      schema: main
+      threads: 4

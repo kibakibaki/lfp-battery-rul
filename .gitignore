@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# dbt
+target/
+logs/
+dbt_packages/
+.user.yml
+
+# Local datasets and generated databases
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+
+# Generated outputs (keep the directory placeholder)
+outputs/*
+!outputs/.gitkeep
+
+# OS and editor files
+.DS_Store
+*.code-workspace
